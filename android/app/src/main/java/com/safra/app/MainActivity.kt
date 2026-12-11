@@ -55,8 +55,9 @@ private fun SafraApp() {
     var playlistUrl by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<Channel?>(null) }
     var search by remember { mutableStateOf("") }
+    var reloadKey by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(mode) {
+    LaunchedEffect(mode, reloadKey) {
         if (mode != "choose" && channels.isEmpty()) {
             loading = true
             error = ""
@@ -92,7 +93,8 @@ private fun SafraApp() {
                             onBack = { mode = "choose" },
                             onSelect = { selected = it },
                             playlistUrl = playlistUrl,
-                            onPlaylistUrl = { playlistUrl = it; channels = emptyList(); mode = if (mode == "tv") "mobile" else "tv"; mode = if (mode == "tv") "tv" else "mobile" }
+                            onPlaylistUrl = { playlistUrl = it },
+                            onReload = { channels = emptyList(); reloadKey++ }
                         )
                     } else {
                         PlayerScreen(channel = selected!!, channels = channels,
