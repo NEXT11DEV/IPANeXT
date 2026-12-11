@@ -7,7 +7,7 @@ on:
       - 'public/**'
       - 'capacitor.config.json'
       - 'package.json'
-      - '.github/workflows/ios-build.yml'
+      - '.github/workflows/ios-build.yml'\n      - 'docs/**'
 permissions:
   contents: read
 jobs:
