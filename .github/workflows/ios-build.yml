@@ -4,7 +4,9 @@ on:
   push:
     branches: [safra-panel-app]
     paths:
-      - 'public/**'\n      - 'server.js'\n      - 'render.yaml'
+      - 'public/**'
+      - 'server.js'
+      - 'render.yaml'
       - 'capacitor.config.json'
       - 'package.json'
       - '.github/workflows/ios-build.yml'
@@ -19,7 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate Node sources\n        run: node --check server.js && node --check public/app.js\n      - name: Install Capacitor
+      - name: Validate Node sources
+        run: node --check server.js && node --check public/app.js
+      - name: Install Capacitor
         run: |
           npm install --save-exact @capacitor/core@^7 @capacitor/ios@^7
           npm install --save-dev @capacitor/cli@^7
