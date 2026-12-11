@@ -18,7 +18,7 @@ function sessions(){try{return JSON.parse(fs.readFileSync(SESS_FILE,'utf8'))}cat
 function saveSessions(s){fs.writeFileSync(SESS_FILE,JSON.stringify(s))}
 function auth(req){const t=cookies(req).sid,s=sessions();return !!(t&&s[t]&&Date.now()-s[t].at<604800000)}
 function log(kind,msg){state.log.unshift({t:new Date().toISOString(),kind,msg});state.log=state.log.slice(0,100);save()}
-function config(){return {app:state.app,player:state.player,channels:{epoch:state.channels.epoch,url:state.channels.url},site:state.site}}
+function config(){return {app:{announcement:state.app.announcement,maintenance:state.app.maintenance,update:state.app.update,requireCode:state.app.requireCode,minBuild:state.app.minBuild,latestBuild:state.app.latestBuild},player:state.player,channels:{epoch:state.channels.epoch,url:state.channels.url},site:state.site}}
 const server=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost'),p=u.pathname;try{
 if(p==='/api/health')return send(res,200,{ok:true,service:'Safra Control'});
 if(p==='/api/login'&&req.method==='POST'){const b=await body(req);if(!state.admin.hash||hash(b.password||'',state.admin.salt)!==state.admin.hash)return send(res,401,{ok:false,error:'كلمة المرور غير صحيحة'});const t=crypto.randomBytes(32).toString('hex'),s=sessions();s[t]={at:Date.now()};saveSessions(s);return send(res,200,{ok:true},{'Set-Cookie':'sid='+t+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800'})}
