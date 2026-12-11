@@ -1,16 +1,12 @@
-# IPANeXT
+# Safra Control — Cloudflare migration
 
-متجر تطبيقات iOS مستقل.
+هذا فرع مستقل لتجهيز نقل لوحة الصافرة من Render إلى Cloudflare. النسخة الأصلية والفرع safra-panel-app لم يتم تعديلهما.
 
-## حالة المشروع
+راجع docs/CLOUDFLARE.md. البنية تستخدم Cloudflare Pages + Pages Worker + D1. استيراد قوائم M3U يتم من داخل لوحة الإدارة، ولا تحفظ روابط البث الخاصة في ملفات Git.
 
-ملفات الواجهة موجودة في `public/`. الكتالوج مقسّم في `public/parts/` لكنه غير مكتمل التحقق؛ بعض الأجزاء تحتاج إعادة رفع كاملة، والواجهة لم تُربط بالأجزاء بعد. لا تعتبر النسخة جاهزة للإطلاق.
+- Pages output directory: public
+- Build command: فارغ
+- Worker: public/_worker.js
+- D1 schema: migrations/0001_init.sql
 
-## إعداد Cloudflare Pages بعد اكتمال الكتالوج
-
-- المستودع: `NEXT11DEV/IPANeXT`
-- الفرع: `main`
-- أمر البناء: فارغ
-- مجلد النشر: `public`
-
-تحقق من صلاحية روابط ملفات IPA ومصدرها قبل إتاحتها للزوار.
+مسار iOS موجود في GitHub Actions. يلزم توقيع Apple Developer لإنتاج IPA قابل للتثبيت على iPhone.
