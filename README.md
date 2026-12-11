@@ -1,11 +1,12 @@
-# Safra Control
+# Safra Control — Cloudflare migration
 
-لوحة إدارة عربية للصافرة، مبنية بـ Node.js مع إدارة قنوات M3U وواجهة Liquid Glass وتطبيق iOS باستخدام Capacitor.
+هذا فرع مستقل لتجهيز نقل لوحة الصافرة من Render إلى Cloudflare. النسخة الأصلية والفرع safra-panel-app لم يتم تعديلهما.
 
-## النشر على Render
-اربط هذا المستودع والفرع `safra-panel-app` في Render ثم اختر Blueprint من `render.yaml`. الخدمة تحتاج خطة تدعم Persistent Disk حتى تحفظ بيانات القنوات والجلسات والإعدادات. احتفظ بسر `SAFRA_PASSWORD` الذي ينشئه Render.
+راجع docs/CLOUDFLARE.md. البنية تستخدم Cloudflare Pages + Pages Worker + D1. استيراد قوائم M3U يتم من داخل لوحة الإدارة، ولا تحفظ روابط البث الخاصة في ملفات Git.
 
-## iOS
-GitHub Actions ينشئ بناء IPA غير موقّع. يلزم توقيع Apple Developer (شهادة توزيع وProvisioning Profile) لإنتاج IPA قابل للتثبيت على أجهزة iPhone. التفاصيل في `ios/README.md`.
+- Pages output directory: public
+- Build command: فارغ
+- Worker: public/_worker.js
+- D1 schema: migrations/0001_init.sql
 
-لا تحفظ كلمات المرور أو شهادات Apple داخل Git.
+مسار iOS موجود في GitHub Actions. يلزم توقيع Apple Developer لإنتاج IPA قابل للتثبيت على iPhone.
