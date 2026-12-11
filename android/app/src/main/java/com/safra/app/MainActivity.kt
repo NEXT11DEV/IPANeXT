@@ -281,7 +281,7 @@ private fun loadChannels(customUrl: String): List<Channel> {
         when {
             line.startsWith("#EXTINF", true) -> {
                 name = line.substringAfterLast(',').trim().ifBlank { "قناة" }
-                group = Regex("group-title=\\"([^\\"]*)\\"").find(line)?.groupValues?.getOrNull(1) ?: "عام"
+                group = Regex("group-title=\"([^\"]*)\"").find(line)?.groupValues?.getOrNull(1) ?: "عام"
             }
             line.isNotBlank() && !line.startsWith("#") && name.isNotBlank() -> {
                 if (line.startsWith("http://") || line.startsWith("https://")) {
