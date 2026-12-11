@@ -243,13 +243,35 @@ private fun PlayerScreen(channel: Channel, channels: List<Channel>, onBack: () -
 
 private fun loadChannels(customUrl: String): List<Channel> {
     val client = OkHttpClient()
+    // Prefer the same enabled channel records already stored in the Safra D1 database.
+    val apiRequest = Request.Builder().url("$API_BASE/api/player/channels").build()
+    val apiText = client.newCall(apiRequest).execute().use { it.body?.string().orEmpty() }
+    val apiJson = JSONObject(apiText)
+    val stored = apiJson.optJSONArray("channels")
+    if (apiJson.optBoolean("ok") && stored != null && stored.length() > 0) {
+        val result = mutableListOf<Channel>()
+        for (i in 0 until stored.length()) {
+            val item = stored.optJSONObject(i) ?: continue
+            val url = item.optString("url", "")
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                result.add(Channel(
+                    item.optString("name", "قناة"),
+                    item.optString("group", "عام"),
+                    url
+                ))
+            }
+        }
+        if (result.isNotEmpty()) return result
+    }
+
+    // If no database channels are configured, preserve support for the existing external M3U setting.
     val configRequest = Request.Builder().url("$API_BASE/api/config").build()
     val configText = client.newCall(configRequest).execute().use { it.body?.string().orEmpty() }
     val config = JSONObject(configText)
-    val channelsConfig = config.optJSONObject("channels") ?: JSONObject()
-    val configured = channelsConfig.optString("url", "")
+    val configured = config.optJSONObject("channels")?.optString("url", "").orEmpty()
     val url = customUrl.ifBlank { configured }
     if (url.isBlank()) return emptyList()
+
     val request = Request.Builder().url(url).build()
     val text = client.newCall(request).execute().use { it.body?.string().orEmpty() }
     val result = mutableListOf<Channel>()
@@ -259,10 +281,12 @@ private fun loadChannels(customUrl: String): List<Channel> {
         when {
             line.startsWith("#EXTINF", true) -> {
                 name = line.substringAfterLast(',').trim().ifBlank { "قناة" }
-                group = Regex("group-title=\"([^\"]*)\"").find(line)?.groupValues?.getOrNull(1) ?: "عام"
+                group = Regex("group-title=\\"([^\\"]*)\\"").find(line)?.groupValues?.getOrNull(1) ?: "عام"
             }
             line.isNotBlank() && !line.startsWith("#") && name.isNotBlank() -> {
-                if (line.startsWith("http://") || line.startsWith("https://")) result.add(Channel(name, group, line.trim()))
+                if (line.startsWith("http://") || line.startsWith("https://")) {
+                    result.add(Channel(name, group, line.trim()))
+                }
                 name = ""
             }
         }
