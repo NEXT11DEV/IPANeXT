@@ -31,7 +31,7 @@ jobs:
           npx cap sync ios
       - name: Build unsigned iOS app
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath build build
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath build build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/Safra.app
           /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload Safra-unsigned.ipa
