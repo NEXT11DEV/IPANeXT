@@ -2,11 +2,11 @@ name: Build Safra iOS
 on:
   workflow_dispatch:
   push:
-    branches: [safra-panel-app]
+    branches: [cloudflare-migration]
     paths:
       - 'public/**'
       - 'server.js'
-      - 'render.yaml'
+      - 'wrangler.toml'
       - 'capacitor.config.json'
       - 'package.json'
       - '.github/workflows/ios-build.yml'
@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 20
       - name: Validate Node sources
-        run: node --check server.js && node --check public/app.js
+        run: node --check server.js && node --check public/app.js && node --check public/_worker.js
       - name: Install Capacitor
         run: |
           npm install --save-exact @capacitor/core@^7 @capacitor/ios@^7
