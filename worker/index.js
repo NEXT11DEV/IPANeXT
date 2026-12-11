@@ -14,6 +14,7 @@ if(p==="/api/health")return J({ok:true,service:"Safra Control",storage:"D1"});
 if(p==="/api/session")return J({ok:await auth(r,e)});
 if(p==="/api/login"&&m==="POST"){const b=await body(r);if(!e.SAFRA_PASSWORD)return J({ok:false,error:"لم يتم ضبط SAFRA_PASSWORD في Cloudflare"},503);if(String(b.password||"")!==e.SAFRA_PASSWORD)return J({ok:false,error:"كلمة المرور غير صحيحة"},401);const t=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");await d.prepare("INSERT INTO sessions(token_hash,created_at) VALUES(?,?)").bind(await sha(t),Date.now()).run();return J({ok:true,token:t},200,{"Set-Cookie":"sid="+t+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800"});}
 if(p==="/api/logout"&&m==="POST"){const a=r.headers.get("Authorization")||"";const t=a.startsWith("Bearer ")?a.slice(7):ck(r,"sid");if(t)await d.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(t)).run();return J({ok:true},200,{"Set-Cookie":"sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"});}
+if(p==="/api/player/channels"&&m==="GET"){const q=await d.prepare("SELECT id,name,group_name AS 'group',url FROM channels WHERE enabled=1 ORDER BY created_at").all();return J({ok:true,channels:q.results});}
 if(p==="/api/config")return J(await cfg(d));
 if(!p.startsWith("/api/admin/"))return J({ok:false,error:"not found"},404);
 if(!await auth(r,e))return J({ok:false,error:"انتهت الجلسة"},401);
