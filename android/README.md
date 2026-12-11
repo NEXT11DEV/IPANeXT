@@ -17,3 +17,6 @@
 
 ## بناء APK تجريبي
 يعمل GitHub Actions عند الدفع إلى فرع `android-app` أو يدوياً. ينشئ APK debug للتجربة، ويمكن تنزيله من Artifacts في تشغيل workflow. هذا ليس إصدار متجر Play موقّعاً للإنتاج.
+
+
+Build verification: Android debug APK is produced by the `Build Safra Android` GitHub Actions workflow.
