@@ -146,7 +146,7 @@ private fun DeviceCard(icon: String, title: String, subtitle: String, modifier: 
 private fun ChannelHome(
     tv: Boolean, channels: List<Channel>, loading: Boolean, error: String,
     search: String, onSearch: (String) -> Unit, onBack: () -> Unit,
-    onSelect: (Channel) -> Unit, playlistUrl: String, onPlaylistUrl: (String) -> Unit
+    onSelect: (Channel) -> Unit, playlistUrl: String, onPlaylistUrl: (String) -> Unit, onReload: () -> Unit
 ) {
     val shown = channels.filter { it.name.contains(search, true) || it.group.contains(search, true) }
     Column(Modifier.fillMaxSize().padding(if (tv) 28.dp else 16.dp)) {
@@ -166,6 +166,7 @@ private fun ChannelHome(
                 modifier = Modifier.fillMaxWidth(), label = { Text("رابط قائمة M3U (اختياري)") },
                 singleLine = true
             )
+            Button(onClick = onReload, modifier = Modifier.padding(top = 6.dp)) { Text("تحميل القنوات") }
         }
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
